@@ -22,7 +22,9 @@ plane is the public `/v0/metrics` JSON API.
 | `failure_modes_for_tool` | `vendor_id`, `tool_name`, `window_days?` |
 | `demand_intents` | `vendor_id`, `window_days?` |
 | `get_experiment` | `experiment_id`, `server`. An Autopilot experiment's state, verdict, ranked issues or fix result |
-| `get_issue` | `issue`, `server`. An issue's tool, error, example calls and the task check format, for drafting a task |
+| `get_issue` | `issue`, `server`. Any issue kind (error, empty, huge, wrong answer): example calls with reply, goal and Baton's read, the tool as served, the fix in force, and fixes ranked best first |
+| `get_readiness` | `server`. Which SDK the server runs, and whether it can take a settings fix and run a test |
+| `get_surface` | `server`. The server's tools and parameters as agents see them now, and the kinds of change a fix can make |
 | `start_autopilot` | `vendor_id`, `issue?`. Returns the steps to find a server's issues and test a fix for one with [baton-eval](https://www.npmjs.com/package/baton-eval) on the developer's machine |
 
 ## Configuration

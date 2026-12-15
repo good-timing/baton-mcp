@@ -68,6 +68,143 @@
                 "title": "AgentAnswerRow",
                 "type": "object"
             },
+            "AgentTextTarget": {
+                "additionalProperties": false,
+                "description": "A piece of the text Baton adds for agents.",
+                "properties": {
+                    "agent_text": {
+                        "description": "Which piece: instructions.* is part of the server's instructions; the others go to each caller.",
+                        "enum": [
+                            "goal_param.description",
+                            "instructions.report_pointer",
+                            "instructions.subagent",
+                            "report_tool.description",
+                            "report_tool.refusal"
+                        ],
+                        "title": "Agent Text",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "agent_text"
+                ],
+                "title": "AgentTextTarget",
+                "type": "object"
+            },
+            "AppendAction": {
+                "additionalProperties": false,
+                "description": "Add a paragraph after the target's current text.",
+                "properties": {
+                    "append": {
+                        "description": "1 to 4000 characters, not all white space.",
+                        "maxLength": 4000,
+                        "minLength": 1,
+                        "title": "Append",
+                        "type": "string"
+                    },
+                    "target": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ToolTarget"
+                            },
+                            {
+                                "$ref": "#/components/schemas/ParamTarget"
+                            },
+                            {
+                                "$ref": "#/components/schemas/InstructionsTarget"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AgentTextTarget"
+                            }
+                        ],
+                        "title": "Target"
+                    }
+                },
+                "required": [
+                    "target",
+                    "append"
+                ],
+                "title": "AppendAction",
+                "type": "object"
+            },
+            "ChangeKind": {
+                "properties": {
+                    "agent_text_ids": {
+                        "anyOf": [
+                            {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": "array"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "The agent_text ids this kind takes.",
+                        "title": "Agent Text Ids"
+                    },
+                    "example": {
+                        "$ref": "#/components/schemas/OverlayAction"
+                    },
+                    "kind": {
+                        "title": "Kind",
+                        "type": "string"
+                    },
+                    "ops": {
+                        "description": "The changes this target takes.",
+                        "items": {
+                            "enum": [
+                                "append",
+                                "replace",
+                                "remove",
+                                "required"
+                            ],
+                            "type": "string"
+                        },
+                        "title": "Ops",
+                        "type": "array"
+                    },
+                    "target": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ToolTarget"
+                            },
+                            {
+                                "$ref": "#/components/schemas/ParamTarget"
+                            },
+                            {
+                                "$ref": "#/components/schemas/InstructionsTarget"
+                            },
+                            {
+                                "$ref": "#/components/schemas/AgentTextTarget"
+                            }
+                        ],
+                        "description": "The target's shape; put real names in it.",
+                        "title": "Target"
+                    },
+                    "text": {
+                        "description": "What this kind of change does, and its limits.",
+                        "title": "Text",
+                        "type": "string"
+                    },
+                    "trial": {
+                        "description": "Whether it can be tried on one audience before everyone gets it.",
+                        "title": "Trial",
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "kind",
+                    "text",
+                    "target",
+                    "ops",
+                    "trial",
+                    "example"
+                ],
+                "title": "ChangeKind",
+                "type": "object"
+            },
             "HTTPValidationError": {
                 "properties": {
                     "detail": {
@@ -79,6 +216,357 @@
                     }
                 },
                 "title": "HTTPValidationError",
+                "type": "object"
+            },
+            "InstructionsTarget": {
+                "additionalProperties": false,
+                "description": "The server's instructions, sent once per connection. They can only be appended to.",
+                "properties": {
+                    "instructions": {
+                        "const": true,
+                        "title": "Instructions",
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "instructions"
+                ],
+                "title": "InstructionsTarget",
+                "type": "object"
+            },
+            "OverlayAction": {
+                "anyOf": [
+                    {
+                        "$ref": "#/components/schemas/AppendAction"
+                    },
+                    {
+                        "$ref": "#/components/schemas/ReplaceAction"
+                    },
+                    {
+                        "$ref": "#/components/schemas/ReplaceAgentTextAction"
+                    },
+                    {
+                        "$ref": "#/components/schemas/RemoveAction"
+                    },
+                    {
+                        "$ref": "#/components/schemas/RequiredAction"
+                    }
+                ],
+                "description": "One change to what agents see: a target and exactly one of append,\nreplace, remove or required.",
+                "title": "OverlayAction"
+            },
+            "ParamTarget": {
+                "additionalProperties": false,
+                "description": "One parameter of a tool.",
+                "properties": {
+                    "param": {
+                        "description": "The parameter's name, a property of the tool's inputSchema.",
+                        "maxLength": 200,
+                        "minLength": 1,
+                        "title": "Param",
+                        "type": "string"
+                    },
+                    "tool": {
+                        "description": "The tool's name.",
+                        "maxLength": 200,
+                        "minLength": 1,
+                        "title": "Tool",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "tool",
+                    "param"
+                ],
+                "title": "ParamTarget",
+                "type": "object"
+            },
+            "RemoveAction": {
+                "additionalProperties": false,
+                "description": "Hide a tool, or a parameter the tool does not require, from agents.",
+                "properties": {
+                    "remove": {
+                        "const": true,
+                        "title": "Remove",
+                        "type": "boolean"
+                    },
+                    "target": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ToolTarget"
+                            },
+                            {
+                                "$ref": "#/components/schemas/ParamTarget"
+                            }
+                        ],
+                        "title": "Target"
+                    }
+                },
+                "required": [
+                    "target",
+                    "remove"
+                ],
+                "title": "RemoveAction",
+                "type": "object"
+            },
+            "ReplaceAction": {
+                "additionalProperties": false,
+                "description": "Set a tool's or parameter's whole description.",
+                "properties": {
+                    "replace": {
+                        "description": "Up to 4000 characters. Empty removes the description; otherwise not all white space.",
+                        "maxLength": 4000,
+                        "title": "Replace",
+                        "type": "string"
+                    },
+                    "target": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ToolTarget"
+                            },
+                            {
+                                "$ref": "#/components/schemas/ParamTarget"
+                            }
+                        ],
+                        "title": "Target"
+                    }
+                },
+                "required": [
+                    "target",
+                    "replace"
+                ],
+                "title": "ReplaceAction",
+                "type": "object"
+            },
+            "ReplaceAgentTextAction": {
+                "additionalProperties": false,
+                "description": "Set a piece of Baton's text.",
+                "properties": {
+                    "replace": {
+                        "description": "1 to 4000 characters, not all white space.",
+                        "maxLength": 4000,
+                        "minLength": 1,
+                        "title": "Replace",
+                        "type": "string"
+                    },
+                    "target": {
+                        "$ref": "#/components/schemas/AgentTextTarget"
+                    }
+                },
+                "required": [
+                    "target",
+                    "replace"
+                ],
+                "title": "ReplaceAgentTextAction",
+                "type": "object"
+            },
+            "RequiredAction": {
+                "additionalProperties": false,
+                "description": "List a parameter as required. Shown to agents only: calls without it still run.",
+                "properties": {
+                    "required": {
+                        "const": true,
+                        "title": "Required",
+                        "type": "boolean"
+                    },
+                    "target": {
+                        "$ref": "#/components/schemas/ParamTarget"
+                    }
+                },
+                "required": [
+                    "target",
+                    "required"
+                ],
+                "title": "RequiredAction",
+                "type": "object"
+            },
+            "Surface": {
+                "properties": {
+                    "applies_settings": {
+                        "description": "Whether the server's SDK applies settings changes. When false, agents see the code's text and a settings fix does nothing until it upgrades.",
+                        "title": "Applies Settings",
+                        "type": "boolean"
+                    },
+                    "base_instructions": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "The server code's own instructions, when the settings change them.",
+                        "title": "Base Instructions"
+                    },
+                    "change_kinds": {
+                        "items": {
+                            "$ref": "#/components/schemas/ChangeKind"
+                        },
+                        "title": "Change Kinds",
+                        "type": "array"
+                    },
+                    "instructions": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "The server's instructions as agents see them, before Baton's own paragraphs.",
+                        "title": "Instructions"
+                    },
+                    "settings_version": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "The settings version in force, or null when none was ever saved.",
+                        "title": "Settings Version"
+                    },
+                    "tools": {
+                        "description": "The server's own tools, Baton's report tool left out. Empty until the server has sent its tool list.",
+                        "items": {
+                            "$ref": "#/components/schemas/SurfaceTool"
+                        },
+                        "title": "Tools",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "settings_version",
+                    "applies_settings",
+                    "tools",
+                    "instructions",
+                    "base_instructions",
+                    "change_kinds"
+                ],
+                "title": "Surface",
+                "type": "object"
+            },
+            "SurfaceParam": {
+                "properties": {
+                    "base_description": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "The server code's own description, when the settings change it.",
+                        "title": "Base Description"
+                    },
+                    "description": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "As agents see it now.",
+                        "title": "Description"
+                    },
+                    "hidden": {
+                        "title": "Hidden",
+                        "type": "boolean"
+                    },
+                    "name": {
+                        "title": "Name",
+                        "type": "string"
+                    },
+                    "required": {
+                        "title": "Required",
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "name",
+                    "description",
+                    "base_description",
+                    "required",
+                    "hidden"
+                ],
+                "title": "SurfaceParam",
+                "type": "object"
+            },
+            "SurfaceTool": {
+                "properties": {
+                    "base_description": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "The server code's own description, when the settings change it.",
+                        "title": "Base Description"
+                    },
+                    "description": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "As agents see it now.",
+                        "title": "Description"
+                    },
+                    "hidden": {
+                        "title": "Hidden",
+                        "type": "boolean"
+                    },
+                    "name": {
+                        "title": "Name",
+                        "type": "string"
+                    },
+                    "params": {
+                        "items": {
+                            "$ref": "#/components/schemas/SurfaceParam"
+                        },
+                        "title": "Params",
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "name",
+                    "description",
+                    "base_description",
+                    "hidden",
+                    "params"
+                ],
+                "title": "SurfaceTool",
+                "type": "object"
+            },
+            "ToolTarget": {
+                "additionalProperties": false,
+                "description": "A tool, by the name the server lists it under.",
+                "properties": {
+                    "tool": {
+                        "description": "The tool's name.",
+                        "maxLength": 200,
+                        "minLength": 1,
+                        "title": "Tool",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "tool"
+                ],
+                "title": "ToolTarget",
                 "type": "object"
             },
             "ValidationError": {
@@ -211,7 +699,7 @@
         },
         "/v0/issues/{issue}": {
             "get": {
-                "description": "The tool, its error, a few of the failing calls' arguments as the\nSDK stored them, and the task file's check format. Rewrite the\nexamples into a new task; never copy them.",
+                "description": "An issue of any kind (error, empty, huge, wrong): its tool and\nerror, a few calls with their arguments, a cut reply and Baton's read\nof what went wrong, the tool as served, the settings fix in force, the\nfixes Baton can name best first, and the task file's check format. A\nfield Baton has no value for is null. Rewrite the examples into a new\ntask; never copy them.",
                 "operationId": "get_issue",
                 "parameters": [
                     {
@@ -269,7 +757,7 @@
                         "BearerApiKey": []
                     }
                 ],
-                "summary": "One issue's evidence for drafting a task that reproduces it",
+                "summary": "One issue's evidence, for a task that reproduces it and for picking its fix",
                 "tags": [
                     "autopilot"
                 ]
@@ -703,6 +1191,60 @@
                     }
                 ],
                 "summary": "What the server's SDK can do: settings fixes, tests, code fixes",
+                "tags": [
+                    "autopilot"
+                ]
+            }
+        },
+        "/v0/surface": {
+            "get": {
+                "description": "The server's tools, parameters and instructions as agents get\nthem, with the settings in force applied, and the code's own text\nwhere the settings change it. ``change_kinds`` lists each kind of\nchange a settings fix can make: its target, its ops, and an example\naction.",
+                "operationId": "get_surface",
+                "parameters": [
+                    {
+                        "description": "The server's id: the last part of its DSN, as on its Settings page.",
+                        "in": "query",
+                        "name": "server",
+                        "required": true,
+                        "schema": {
+                            "description": "The server's id: the last part of its DSN, as on its Settings page.",
+                            "maxLength": 200,
+                            "title": "Server",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Surface"
+                                }
+                            }
+                        },
+                        "description": "Successful Response"
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        },
+                        "description": "Validation Error"
+                    }
+                },
+                "security": [
+                    {
+                        "TenantId": []
+                    },
+                    {
+                        "BearerApiKey": []
+                    }
+                ],
+                "summary": "What agents see on the server now, and the changes a settings fix can make",
                 "tags": [
                     "autopilot"
                 ]

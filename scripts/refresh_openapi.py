@@ -40,7 +40,7 @@ from baton_mcp.server import SPEC_PATH
 
 METRICS_PREFIX = "/v0/metrics/"
 AUTOPILOT_PATHS = frozenset(
-    {"/v0/experiments/{experiment_id}", "/v0/issues/{issue}", "/v0/readiness"}
+    {"/v0/experiments/{experiment_id}", "/v0/issues/{issue}", "/v0/readiness", "/v0/surface"}
 )
 SCHEMA_REF_PREFIX = "#/components/schemas/"
 
