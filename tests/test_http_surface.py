@@ -108,6 +108,8 @@ async def test_tool_surface_is_metrics_autopilot_and_its_readers():
         "get_issue",
         "get_readiness",
         "get_surface",
+        "propose_fix",
+        "push_fix",
     }
 
 

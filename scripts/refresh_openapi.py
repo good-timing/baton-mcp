@@ -42,6 +42,11 @@ METRICS_PREFIX = "/v0/metrics/"
 AUTOPILOT_PATHS = frozenset(
     {"/v0/experiments/{experiment_id}", "/v0/issues/{issue}", "/v0/readiness", "/v0/surface"}
 )
+# The only writes an agent may make: save a fix as waiting, and push one on an
+# eval-run server. Kept by method, so no other verb on these paths slips in.
+AUTOPILOT_WRITES = frozenset(
+    {("/v0/issues/{issue}/fixes", "post"), ("/v0/fixes/{change_id}/push", "post")}
+)
 SCHEMA_REF_PREFIX = "#/components/schemas/"
 
 # Written next to the shipped spec: the pre-overlay source and the overlay that
@@ -102,11 +107,16 @@ def prepare_spec(spec: dict[str, object]) -> dict[str, object]:
     """Reduce a fetched console spec to the vendored form."""
     paths = spec.get("paths")
     assert isinstance(paths, dict)
-    spec["paths"] = {
+    kept: dict[str, object] = {
         path: ops
         for path, ops in paths.items()
         if path.startswith(METRICS_PREFIX) or path in AUTOPILOT_PATHS
     }
+    for path, method in AUTOPILOT_WRITES:
+        ops = paths.get(path)
+        if isinstance(ops, dict) and method in ops:
+            kept[path] = {method: ops[method]}
+    spec["paths"] = kept
     return prune_unused_schemas(spec)
 
 

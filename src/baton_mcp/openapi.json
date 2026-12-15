@@ -205,6 +205,32 @@
                 "title": "ChangeKind",
                 "type": "object"
             },
+            "FixProposal": {
+                "additionalProperties": false,
+                "properties": {
+                    "actions": {
+                        "description": "The changes, as get_surface's change_kinds shows them.",
+                        "items": {
+                            "$ref": "#/components/schemas/OverlayAction"
+                        },
+                        "maxItems": 100,
+                        "minItems": 1,
+                        "title": "Actions",
+                        "type": "array"
+                    },
+                    "note": {
+                        "description": "What the fix does, in at most 200 characters: its title on the issue's page.",
+                        "title": "Note",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "actions",
+                    "note"
+                ],
+                "title": "FixProposal",
+                "type": "object"
+            },
             "HTTPValidationError": {
                 "properties": {
                     "detail": {
@@ -279,6 +305,71 @@
                     "param"
                 ],
                 "title": "ParamTarget",
+                "type": "object"
+            },
+            "ProposedFix": {
+                "properties": {
+                    "change_id": {
+                        "title": "Change Id",
+                        "type": "string"
+                    },
+                    "state": {
+                        "description": "waiting: on the issue's page until someone acts on it.",
+                        "title": "State",
+                        "type": "string"
+                    },
+                    "url": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "The issue's page, where the fix shows.",
+                        "title": "Url"
+                    }
+                },
+                "required": [
+                    "change_id",
+                    "state",
+                    "url"
+                ],
+                "title": "ProposedFix",
+                "type": "object"
+            },
+            "PushedFix": {
+                "properties": {
+                    "settings_version": {
+                        "description": "The settings version that carries the fix.",
+                        "title": "Settings Version",
+                        "type": "integer"
+                    },
+                    "state": {
+                        "description": "pushed; approved when the fix could not have been tried on an audience.",
+                        "title": "State",
+                        "type": "string"
+                    },
+                    "url": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Where the fix shows in the Console.",
+                        "title": "Url"
+                    }
+                },
+                "required": [
+                    "state",
+                    "settings_version",
+                    "url"
+                ],
+                "title": "PushedFix",
                 "type": "object"
             },
             "RemoveAction": {
@@ -697,6 +788,70 @@
                 ]
             }
         },
+        "/v0/fixes/{change_id}/push": {
+            "post": {
+                "description": "Push a waiting fix to every caller at once, untried. Only on a\nserver whose callers are eval runs; elsewhere it is refused, and the\nfix is put on test with start_autopilot or tried on an audience from\nthe issue page. Call it only when the developer has asked, in this\nconversation, for this fix to be pushed.",
+                "operationId": "push_fix",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "change_id",
+                        "required": true,
+                        "schema": {
+                            "maxLength": 64,
+                            "title": "Change Id",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "The server's id: the last part of its DSN, as on its Settings page.",
+                        "in": "query",
+                        "name": "server",
+                        "required": true,
+                        "schema": {
+                            "description": "The server's id: the last part of its DSN, as on its Settings page.",
+                            "maxLength": 200,
+                            "title": "Server",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PushedFix"
+                                }
+                            }
+                        },
+                        "description": "Successful Response"
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        },
+                        "description": "Validation Error"
+                    }
+                },
+                "security": [
+                    {
+                        "TenantId": []
+                    },
+                    {
+                        "BearerApiKey": []
+                    }
+                ],
+                "summary": "Push a waiting fix to every caller, on an eval-run server only",
+                "tags": [
+                    "autopilot"
+                ]
+            }
+        },
         "/v0/issues/{issue}": {
             "get": {
                 "description": "An issue of any kind (error, empty, huge, wrong): its tool and\nerror, a few calls with their arguments, a cut reply and Baton's read\nof what went wrong, the tool as served, the settings fix in force, the\nfixes Baton can name best first, and the task file's check format. A\nfield Baton has no value for is null. Rewrite the examples into a new\ntask; never copy them.",
@@ -758,6 +913,80 @@
                     }
                 ],
                 "summary": "One issue's evidence, for a task that reproduces it and for picking its fix",
+                "tags": [
+                    "autopilot"
+                ]
+            }
+        },
+        "/v0/issues/{issue}/fixes": {
+            "post": {
+                "description": "Save a settings fix on the issue, waiting on the issue's page. It\nnever ships anything by itself: a person tries it on an audience or\npushes it, or on an eval-run server push_fix pushes it. Target only\nwhat get_surface lists. An issue holds one waiting fix; a second is\nrefused with the first's change_id.",
+                "operationId": "propose_fix",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "issue",
+                        "required": true,
+                        "schema": {
+                            "pattern": "^[0-9a-f]{16}\\.[0-9a-f]{16}$",
+                            "title": "Issue",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "The server's id: the last part of its DSN, as on its Settings page.",
+                        "in": "query",
+                        "name": "server",
+                        "required": true,
+                        "schema": {
+                            "description": "The server's id: the last part of its DSN, as on its Settings page.",
+                            "maxLength": 200,
+                            "title": "Server",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FixProposal"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProposedFix"
+                                }
+                            }
+                        },
+                        "description": "Successful Response"
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        },
+                        "description": "Validation Error"
+                    }
+                },
+                "security": [
+                    {
+                        "TenantId": []
+                    },
+                    {
+                        "BearerApiKey": []
+                    }
+                ],
+                "summary": "Save a settings fix on an issue, waiting for a person to try or push it",
                 "tags": [
                     "autopilot"
                 ]
