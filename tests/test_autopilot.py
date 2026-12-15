@@ -70,3 +70,9 @@ async def test_tool_refuses_anything_but_an_issue_id():
         for issue in bad:
             with pytest.raises(ToolError):
                 await client.call_tool("start_autopilot", {**args, "issue": issue})
+
+
+def test_step_one_asks_the_console_whether_the_server_can_test():
+    steps = " ".join(autopilot_steps("srv-abc123").split())
+    assert 'Call get_readiness with server "srv-abc123"' in steps
+    assert "1.3.2" not in steps and "1.2.1" not in steps

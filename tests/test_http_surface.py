@@ -95,7 +95,7 @@ def test_source_spec_has_include_and_vendored_spec_does_not():
         assert "include" not in names, path
 
 
-async def test_tool_surface_is_metrics_autopilot_and_its_two_readers():
+async def test_tool_surface_is_metrics_autopilot_and_its_readers():
     async with Client(build_mcp()) as client:
         tools = {tool.name for tool in await client.list_tools()}
     assert tools == {
@@ -106,6 +106,7 @@ async def test_tool_surface_is_metrics_autopilot_and_its_two_readers():
         "start_autopilot",
         "get_experiment",
         "get_issue",
+        "get_readiness",
     }
 
 

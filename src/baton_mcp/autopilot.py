@@ -23,9 +23,11 @@ changes files or spends money.
    - It reads its DSN from the BATON_DSN environment variable. A DSN written \
 in the code wins over the variable and sends test traffic to production.
    - It installs Baton with settings="console".
-   - Its Baton SDK understands test changes and tags each test event with \
-its task: Python 1.3.2 or later, TypeScript 1.2.1 or later. A fix is tested \
-only on the tasks that hit the issue, which needs the tags.
+   - Call get_readiness with server "{vendor_id}". If "test" is false, \
+tell the developer what it runs ("version") and what Autopilot needs: \
+"minimum" or later of the same SDK, or for the proxy or Go, that tests \
+can't run on it yet. A fix is tested only on the tasks that hit the issue, \
+which needs an SDK that can test.
    If any of these fails, show the developer what to change and stop.
 
 2. Tasks. If baton-eval.toml exists and its server is "{vendor_id}", use \

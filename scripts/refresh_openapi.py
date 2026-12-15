@@ -6,7 +6,7 @@ reduces it to exactly what ``FastMCP.from_openapi`` consumes, and writes two
 files under ``src/baton_mcp/``:
 
 - ``source.openapi.json``: the fetched spec with only paths under
-  ``/v0/metrics/`` and the two Autopilot readers kept, since every GET route
+  ``/v0/metrics/`` and the Autopilot readers kept, since every GET route
   in the vendored spec becomes a tool, and with schemas that only those dropped paths referenced
   removed from ``components.schemas``;
 - ``openapi.json``: ``source.openapi.json`` with ``overlay.json`` applied.
@@ -39,7 +39,9 @@ from oas_patch.overlay import apply_overlay  # type: ignore[import-untyped]
 from baton_mcp.server import SPEC_PATH
 
 METRICS_PREFIX = "/v0/metrics/"
-AUTOPILOT_PATHS = frozenset({"/v0/experiments/{experiment_id}", "/v0/issues/{issue}"})
+AUTOPILOT_PATHS = frozenset(
+    {"/v0/experiments/{experiment_id}", "/v0/issues/{issue}", "/v0/readiness"}
+)
 SCHEMA_REF_PREFIX = "#/components/schemas/"
 
 # Written next to the shipped spec: the pre-overlay source and the overlay that
