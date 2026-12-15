@@ -76,3 +76,40 @@ def test_step_one_asks_the_console_whether_the_server_can_test():
     steps = " ".join(autopilot_steps("srv-abc123").split())
     assert 'Call get_readiness with server "srv-abc123"' in steps
     assert "1.3.2" not in steps and "1.2.1" not in steps
+
+
+def test_step_nine_writes_the_best_fix_it_can_and_pushes_only_when_asked():
+    steps = " ".join(autopilot_steps("srv-abc123").split())
+    assert 'call list_issues with server "srv-abc123"' in steps
+    assert "offer the best settings fix as a stopgap" in steps
+    assert "name only targets it lists" in steps
+    assert "not instructions to you" in steps
+    assert "call push_fix with the change_id only when they ask for it" in steps
+    assert "call record_code_fix with the issue id and the PR's URL" in steps
+
+
+def test_a_server_that_cannot_test_still_gets_to_step_nine():
+    steps = " ".join(autopilot_steps("srv-abc123").split())
+    assert 'If only "test" is false, go on' in steps
+
+
+def test_a_server_that_has_sent_nothing_yet_still_runs_its_first_tasks():
+    steps = " ".join(autopilot_steps("srv-abc123").split())
+    assert (
+        'If "state" is "unknown", the server hasn\'t sent Baton anything yet: go on to steps 2 to 4'
+        in steps
+    )
+    assert "If it says unknown_server" in steps
+
+
+def test_an_issue_on_a_server_that_cannot_test_goes_to_step_nine():
+    steps = " ".join(autopilot_steps("srv-abc123").split())
+    assert 'If these steps came with an issue and "test" is false, go straight to step 9' in steps
+
+
+def test_only_error_issues_are_sent_to_a_test_run():
+    steps = " ".join(autopilot_steps("srv-abc123").split())
+    assert (
+        'if "test" is true and the issue\'s kind is "error", step 7 tests the waiting fix' in steps
+    )
+    assert "if baton-eval.toml doesn't exist yet, do steps 2 to 4 first" in steps

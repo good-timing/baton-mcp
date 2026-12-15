@@ -40,12 +40,21 @@ from baton_mcp.server import SPEC_PATH
 
 METRICS_PREFIX = "/v0/metrics/"
 AUTOPILOT_PATHS = frozenset(
-    {"/v0/experiments/{experiment_id}", "/v0/issues/{issue}", "/v0/readiness", "/v0/surface"}
+    {
+        "/v0/experiments/{experiment_id}",
+        "/v0/issues",
+        "/v0/issues/{issue}",
+        "/v0/readiness",
+        "/v0/surface",
+    }
 )
-# The only writes an agent may make: save a fix as waiting, and push one on an
-# eval-run server. Kept by method, so no other verb on these paths slips in.
+# Kept by method, so another verb added on these paths never becomes a tool.
 AUTOPILOT_WRITES = frozenset(
-    {("/v0/issues/{issue}/fixes", "post"), ("/v0/fixes/{change_id}/push", "post")}
+    {
+        ("/v0/issues/{issue}/fixes", "post"),
+        ("/v0/fixes/{change_id}/push", "post"),
+        ("/v0/issues/{issue}/code-fix", "post"),
+    }
 )
 SCHEMA_REF_PREFIX = "#/components/schemas/"
 

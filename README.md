@@ -21,13 +21,15 @@ plane is the public `/v0/metrics` JSON API.
 | `top_gaps_clustered` | `vendor_id`, `window_days?` |
 | `failure_modes_for_tool` | `vendor_id`, `tool_name`, `window_days?` |
 | `demand_intents` | `vendor_id`, `window_days?` |
+| `list_issues` | `server`. The server's issues, most sessions first, each with whether its best fix is settings or code |
 | `get_experiment` | `experiment_id`, `server`. An Autopilot experiment's state, verdict, ranked issues or fix result |
 | `get_issue` | `issue`, `server`. Any issue kind (error, empty, huge, wrong answer): example calls with reply, goal and Baton's read, the tool as served, the fix in force, and fixes ranked best first |
 | `get_readiness` | `server`. Which SDK the server runs, and whether it can take a settings fix and run a test |
 | `get_surface` | `server`. The server's tools and parameters as agents see them now, and the kinds of change a fix can make |
 | `propose_fix` | `issue`, `server`, `actions`, `note`. Saves a settings fix on the issue, waiting on its page; one waiting fix per issue |
 | `push_fix` | `change_id`, `server`. Pushes a waiting fix to every caller; eval-run servers only, and only when the developer asks |
-| `start_autopilot` | `vendor_id`, `issue?`. Returns the steps to find a server's issues and test a fix for one with [baton-eval](https://www.npmjs.com/package/baton-eval) on the developer's machine |
+| `record_code_fix` | `issue`, `server`, `pr_url`, `shipped_at?`. Records the PR that fixes an issue in code; the next good runs after `shipped_at` judge it |
+| `start_autopilot` | `vendor_id`, `issue?`. Returns the steps to list or find a server's issues, write the best fix for one, and test it with [baton-eval](https://www.npmjs.com/package/baton-eval) on the developer's machine |
 
 ## Configuration
 
