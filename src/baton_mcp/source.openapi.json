@@ -375,7 +375,7 @@
                         "type": "integer"
                     },
                     "state": {
-                        "description": "pushed; approved when the fix could not have been tried on an audience.",
+                        "description": "pushed, or approved when it was tested or tried first.",
                         "title": "State",
                         "type": "string"
                     },
@@ -844,7 +844,7 @@
         },
         "/v0/fixes/{change_id}/push": {
             "post": {
-                "description": "Push a waiting fix to every caller at once, untried. Only on a\nserver whose callers are eval runs; elsewhere it is refused, and the\nfix is put on test with start_autopilot or tried on an audience from\nthe issue page. Call it only when the developer has asked, in this\nconversation, for this fix to be pushed.",
+                "description": "Push a waiting fix to every caller at once, with no trial. Only on a\nserver whose callers are eval runs; elsewhere it is refused, and the\nfix is put on test with start_autopilot or tried on an audience from\nthe issue page. Call it only when the developer has asked, in this\nconversation, for this fix to be pushed.",
                 "operationId": "push_fix",
                 "parameters": [
                     {
