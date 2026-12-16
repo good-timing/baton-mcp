@@ -225,6 +225,18 @@
                         ],
                         "description": "When the change reached the server's callers, with its time zone. Leave it out until then, and record the same PR again with it.",
                         "title": "Shipped At"
+                    },
+                    "summary": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "What the code change does and why, in at most 300 characters. Required the first time the PR is recorded.",
+                        "title": "Summary"
                     }
                 },
                 "required": [
@@ -250,11 +262,17 @@
                         "description": "What the fix does, in at most 200 characters: its title on the issue's page.",
                         "title": "Note",
                         "type": "string"
+                    },
+                    "reason": {
+                        "description": "Why this fix, in your words, in at most 300 characters.",
+                        "title": "Reason",
+                        "type": "string"
                     }
                 },
                 "required": [
                     "actions",
-                    "note"
+                    "note",
+                    "reason"
                 ],
                 "title": "FixProposal",
                 "type": "object"
@@ -375,7 +393,7 @@
                         "type": "integer"
                     },
                     "state": {
-                        "description": "pushed, or approved when it was tested or tried first.",
+                        "description": "pushed, or approved when it was tested or live on an audience first.",
                         "title": "State",
                         "type": "string"
                     },
@@ -523,6 +541,42 @@
                     "required"
                 ],
                 "title": "RequiredAction",
+                "type": "object"
+            },
+            "Skip": {
+                "additionalProperties": false,
+                "properties": {
+                    "reason": {
+                        "description": "Why the developer chose not to fix it, in at most 300 characters.",
+                        "title": "Reason",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "reason"
+                ],
+                "title": "Skip",
+                "type": "object"
+            },
+            "SkippedIssue": {
+                "properties": {
+                    "url": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "The issue's page, where the skip shows.",
+                        "title": "Url"
+                    }
+                },
+                "required": [
+                    "url"
+                ],
+                "title": "SkippedIssue",
                 "type": "object"
             },
             "Surface": {
@@ -802,6 +856,25 @@
                             "title": "Server",
                             "type": "string"
                         }
+                    },
+                    {
+                        "description": "The run id start_autopilot gave. Pass it on every call.",
+                        "in": "query",
+                        "name": "run",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "pattern": "^run_[0-9a-f]{12}$",
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "The run id start_autopilot gave. Pass it on every call.",
+                            "title": "Run"
+                        }
                     }
                 ],
                 "responses": {
@@ -844,7 +917,7 @@
         },
         "/v0/fixes/{change_id}/push": {
             "post": {
-                "description": "Push a waiting fix to every caller at once, with no trial. Only on a\nserver whose callers are eval runs; elsewhere it is refused, and the\nfix is put on test with start_autopilot or tried on an audience from\nthe issue page. Call it only when the developer has asked, in this\nconversation, for this fix to be pushed.",
+                "description": "Push a waiting fix to everyone at once. Only on a server whose\ncallers are eval runs; elsewhere it is refused, and the fix is tested\nwith start_autopilot or pushed to an audience from the issue page. Call it only when the developer has asked, in this\nconversation, for this fix to be pushed.",
                 "operationId": "push_fix",
                 "parameters": [
                     {
@@ -867,6 +940,25 @@
                             "maxLength": 200,
                             "title": "Server",
                             "type": "string"
+                        }
+                    },
+                    {
+                        "description": "The run id start_autopilot gave. Pass it on every call.",
+                        "in": "query",
+                        "name": "run",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "pattern": "^run_[0-9a-f]{12}$",
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "The run id start_autopilot gave. Pass it on every call.",
+                            "title": "Run"
                         }
                     }
                 ],
@@ -908,7 +1000,7 @@
         },
         "/v0/issues": {
             "get": {
-                "description": "The server's issues, most sessions first: each one's id, kind,\ntool, title, sessions, and best_fix, settings or code, the fix to\ntry first. get_issue gives one issue's evidence.",
+                "description": "The server's issues, most turns first: each one's id, kind, tool,\ntitle, turns, and best_fix, settings or code, the fix to try first.\nget_issue gives one issue's evidence. A skipped issue stays listed\nwith its reason; don't offer to fix it unless the developer asks.",
                 "operationId": "list_issues",
                 "parameters": [
                     {
@@ -921,6 +1013,25 @@
                             "maxLength": 200,
                             "title": "Server",
                             "type": "string"
+                        }
+                    },
+                    {
+                        "description": "The run id start_autopilot gave. Pass it on every call.",
+                        "in": "query",
+                        "name": "run",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "pattern": "^run_[0-9a-f]{12}$",
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "The run id start_autopilot gave. Pass it on every call.",
+                            "title": "Run"
                         }
                     }
                 ],
@@ -988,6 +1099,25 @@
                             "title": "Server",
                             "type": "string"
                         }
+                    },
+                    {
+                        "description": "The run id start_autopilot gave. Pass it on every call.",
+                        "in": "query",
+                        "name": "run",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "pattern": "^run_[0-9a-f]{12}$",
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "The run id start_autopilot gave. Pass it on every call.",
+                            "title": "Run"
+                        }
                     }
                 ],
                 "responses": {
@@ -1030,7 +1160,7 @@
         },
         "/v0/issues/{issue}/code-fix": {
             "post": {
-                "description": "Call it once the PR that fixes this issue is open, and again with\nshipped_at once the change reaches the server's callers.",
+                "description": "Call it once the PR that fixes this issue is open, with a short\nsummary, and again with shipped_at once the change reaches the\nserver's callers.",
                 "operationId": "record_code_fix",
                 "parameters": [
                     {
@@ -1053,6 +1183,25 @@
                             "maxLength": 200,
                             "title": "Server",
                             "type": "string"
+                        }
+                    },
+                    {
+                        "description": "The run id start_autopilot gave. Pass it on every call.",
+                        "in": "query",
+                        "name": "run",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "pattern": "^run_[0-9a-f]{12}$",
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "The run id start_autopilot gave. Pass it on every call.",
+                            "title": "Run"
                         }
                     }
                 ],
@@ -1104,7 +1253,7 @@
         },
         "/v0/issues/{issue}/fixes": {
             "post": {
-                "description": "Save a settings fix on the issue, waiting on the issue's page. It\nnever ships anything by itself: a person tries it on an audience or\npushes it, or on an eval-run server push_fix pushes it. Target only\nwhat get_surface lists. An issue holds one waiting fix; a second is\nrefused with the first's change_id.",
+                "description": "Save a settings fix on the issue, waiting on the issue's page. It\nnever ships anything by itself: a person pushes it from the issue page,\nto an audience or to everyone, or on an eval-run server push_fix pushes it. Target only\nwhat get_surface lists. An issue holds one waiting fix; a second is\nrefused with the first's change_id.",
                 "operationId": "propose_fix",
                 "parameters": [
                     {
@@ -1127,6 +1276,25 @@
                             "maxLength": 200,
                             "title": "Server",
                             "type": "string"
+                        }
+                    },
+                    {
+                        "description": "The run id start_autopilot gave. Pass it on every call.",
+                        "in": "query",
+                        "name": "run",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "pattern": "^run_[0-9a-f]{12}$",
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "The run id start_autopilot gave. Pass it on every call.",
+                            "title": "Run"
                         }
                     }
                 ],
@@ -1171,6 +1339,99 @@
                     }
                 ],
                 "summary": "Save a settings fix on an issue, waiting for a person to try or push it",
+                "tags": [
+                    "autopilot"
+                ]
+            }
+        },
+        "/v0/issues/{issue}/skip": {
+            "post": {
+                "description": "Call it when the developer decides not to fix an issue, with why.\nA skipped issue stays listed with its reason; don't offer to fix it\nunless the developer asks.",
+                "operationId": "skip_issue",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "issue",
+                        "required": true,
+                        "schema": {
+                            "pattern": "^[0-9a-f]{16}\\.[0-9a-f]{16}$",
+                            "title": "Issue",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "The server's id: the last part of its DSN, as on its Settings page.",
+                        "in": "query",
+                        "name": "server",
+                        "required": true,
+                        "schema": {
+                            "description": "The server's id: the last part of its DSN, as on its Settings page.",
+                            "maxLength": 200,
+                            "title": "Server",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "The run id start_autopilot gave. Pass it on every call.",
+                        "in": "query",
+                        "name": "run",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "pattern": "^run_[0-9a-f]{12}$",
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "The run id start_autopilot gave. Pass it on every call.",
+                            "title": "Run"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Skip"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SkippedIssue"
+                                }
+                            }
+                        },
+                        "description": "Successful Response"
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        },
+                        "description": "Validation Error"
+                    }
+                },
+                "security": [
+                    {
+                        "TenantId": []
+                    },
+                    {
+                        "BearerApiKey": []
+                    }
+                ],
+                "summary": "Record that the developer chose not to fix an issue, and why",
                 "tags": [
                     "autopilot"
                 ]
@@ -1555,7 +1816,7 @@
         },
         "/v0/readiness": {
             "get": {
-                "description": "Which SDK the server runs, at which version, and whether it can\ntake a settings fix and run a test. A code fix is always possible\nfrom the server's repo. ``minimum`` is the version that can test.",
+                "description": "Which SDK the server runs, at which version, and whether it can\ntake a settings fix and run a test. ``minimum`` is the version that\ncan test. A code fix needs the server's repo; the proxy has none\nBaton can reach, so ``code`` is false there. With ``eval_runs``, the\nserver's callers are eval runs: push_fix pushes a waiting fix and the\nnext good eval runs judge it. Elsewhere a person pushes it from the\nissue page.",
                 "operationId": "get_readiness",
                 "parameters": [
                     {
@@ -1568,6 +1829,25 @@
                             "maxLength": 200,
                             "title": "Server",
                             "type": "string"
+                        }
+                    },
+                    {
+                        "description": "The run id start_autopilot gave. Pass it on every call.",
+                        "in": "query",
+                        "name": "run",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "pattern": "^run_[0-9a-f]{12}$",
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "The run id start_autopilot gave. Pass it on every call.",
+                            "title": "Run"
                         }
                     }
                 ],
@@ -1609,9 +1889,72 @@
                 ]
             }
         },
+        "/v0/servers": {
+            "get": {
+                "description": "The workspace's servers, each with its name, or null: show the id\nwhen it has no name. Call it when the developer hasn't named one: with\none server, use it; with several, ask which.",
+                "operationId": "list_servers",
+                "parameters": [
+                    {
+                        "description": "The run id start_autopilot gave. Pass it on every call.",
+                        "in": "query",
+                        "name": "run",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "pattern": "^run_[0-9a-f]{12}$",
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "The run id start_autopilot gave. Pass it on every call.",
+                            "title": "Run"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": true,
+                                    "title": "Response List Servers",
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Successful Response"
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        },
+                        "description": "Validation Error"
+                    }
+                },
+                "security": [
+                    {
+                        "TenantId": []
+                    },
+                    {
+                        "BearerApiKey": []
+                    }
+                ],
+                "summary": "The workspace's servers",
+                "tags": [
+                    "autopilot"
+                ]
+            }
+        },
         "/v0/surface": {
             "get": {
-                "description": "The server's tools, parameters and instructions as agents get\nthem, with the settings in force applied, and the code's own text\nwhere the settings change it. ``change_kinds`` lists each kind of\nchange a settings fix can make: its target, its ops, and an example\naction.",
+                "description": "The server's tools, parameters and instructions as agents get\nthem, with the settings in force applied, and the code's own text\nwhere the settings change it. Pass tool, the tool from the issue:\nthe whole surface can be too big to read. ``change_kinds`` lists\neach kind of change a settings fix can make: its target, its ops,\nand an example action.",
                 "operationId": "get_surface",
                 "parameters": [
                     {
@@ -1624,6 +1967,47 @@
                             "maxLength": 200,
                             "title": "Server",
                             "type": "string"
+                        }
+                    },
+                    {
+                        "description": "The run id start_autopilot gave. Pass it on every call.",
+                        "in": "query",
+                        "name": "run",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "pattern": "^run_[0-9a-f]{12}$",
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "The run id start_autopilot gave. Pass it on every call.",
+                            "title": "Run"
+                        }
+                    },
+                    {
+                        "description": "Only these tools. Pass the issue's tool: a server's full surface can be too big to read.",
+                        "in": "query",
+                        "name": "tool",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "items": {
+                                        "type": "string"
+                                    },
+                                    "maxItems": 50,
+                                    "type": "array"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Only these tools. Pass the issue's tool: a server's full surface can be too big to read.",
+                            "title": "Tool"
                         }
                     }
                 ],

@@ -112,6 +112,8 @@ async def test_tool_surface_is_metrics_autopilot_and_its_readers():
         "push_fix",
         "record_code_fix",
         "list_issues",
+        "list_servers",
+        "skip_issue",
     }
 
 

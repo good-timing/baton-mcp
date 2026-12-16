@@ -2,10 +2,9 @@
 
 This server is generated from the Console's OpenAPI document at
 ``/openapi.json`` using ``FastMCP.from_openapi``. The vendored spec keeps only
-the routes that become tools, the ``/v0/metrics/`` routes and the Autopilot
-readers, and every GET in it becomes a tool. Three POSTs do too: ``propose_fix``,
-``push_fix`` and ``record_code_fix``, the only writes, matched by ``WRITE_PATHS``. ``start_autopilot`` (``autopilot.py``) is the one
-hand-written tool.
+the routes that become tools (``scripts/refresh_openapi.py`` is the allowlist),
+and every operation in it becomes a tool. ``start_autopilot`` (``autopilot.py``)
+is the one hand-written tool.
 
 Auth mirrors the Console's JSON adapter: the workspace credential travels in
 the **transport headers** (Bearer token + ``X-Baton-Tenant-Id``), never the
@@ -47,7 +46,6 @@ if TYPE_CHECKING:
 # Per-request timeout for upstream Console API calls. Hardcoded (not env-driven)
 # to keep the surface small; bump here if a metrics query needs more room.
 API_TIMEOUT = 30.0
-WRITE_PATHS = r"^/v0/(issues/[^/]+/(fixes|code-fix)|fixes/[^/]+/push)$"
 
 # The vendored spec lives inside the package, so it ships with any wheel /
 # installed copying of baton_mcp (not just repository checkouts).
@@ -147,9 +145,7 @@ def build_mcp() -> FastMCP:
         client=client,
         name="baton-mcp",
         route_maps=[
-            RouteMap(methods=["GET"], mcp_type=MCPType.TOOL),
-            RouteMap(methods=["POST"], pattern=WRITE_PATHS, mcp_type=MCPType.TOOL),
-            RouteMap(pattern=r".*", mcp_type=MCPType.EXCLUDE),
+            RouteMap(mcp_type=MCPType.TOOL),
         ],
     )
 
