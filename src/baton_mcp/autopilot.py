@@ -119,11 +119,13 @@ reused: running them all again costs more, so repeat step 4 and run with \
 after. "error", only sometimes there, counts runs where the issue's error \
 came up. "guard" is the other tasks; "held-out" the tasks kept for last; \
 "none" means there were none to check. Report it in plain words with the \
-numbers, e.g. "Helped: the error went from 13 of 20 runs to 0, and tasks \
+numbers, e.g. "Worked: the error went from 13 of 20 runs to 0, and tasks \
 passing stayed 20 of 20." Only claim what the line shows was checked.
    - helped: more target runs passed or the error clearly dropped, and \
-nothing checked got worse. The developer approves it on the page.
-   - no_better, worse, hurt_held_out: say which.
+nothing checked got worse: report "Worked". The developer pushes it from \
+the issue's page.
+   - no_better: report "No change". worse, hurt_held_out: report "Made \
+worse", and say which.
    - no verdict: the try was judged, but the budget ran out before the \
 experiment finished; report the numbers.
    - ended (no_task_hits): go to step 8.
@@ -133,9 +135,8 @@ experiment finished; report the numbers.
    - ended (not_loaded): the server didn't load the change; check step 1.
    - ended (abandoned): the run stopped partway (baton-eval was closed or \
 crashed). Start it again.
-   Then tell the developer they can choose "Draft another fix" or "Edit the \
-text" on the issue's page, linked from the experiment page, or write a fix \
-with step 9.
+   Then tell the developer they can choose "Edit" or "Write a fix" on the \
+issue's page, linked from the experiment page, or write a fix with step 9.
 
 8. No task hits the issue. Call get_issue with the issue id and server \
 "{vendor_id}". Draft one task from what it returns, in the check format it \
