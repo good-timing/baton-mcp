@@ -208,6 +208,19 @@
             "CodeFixRecord": {
                 "additionalProperties": false,
                 "properties": {
+                    "based_on": {
+                        "anyOf": [
+                            {
+                                "minimum": 1.0,
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "The rank, in get_issue's fixes, of the code fix you followed. Leave it out for a change of your own.",
+                        "title": "Based On"
+                    },
                     "pr_url": {
                         "description": "The PR with the change, as an http(s) URL.",
                         "title": "Pr Url",
@@ -258,6 +271,19 @@
                         "title": "Actions",
                         "type": "array"
                     },
+                    "based_on": {
+                        "anyOf": [
+                            {
+                                "minimum": 1.0,
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "The rank, in get_issue's fixes, of the settings fix you started from. Leave it out for a fix of your own.",
+                        "title": "Based On"
+                    },
                     "note": {
                         "description": "What the fix does, in at most 200 characters: its title on the issue's page.",
                         "title": "Note",
@@ -267,6 +293,19 @@
                         "description": "Why this fix, in your words, in at most 300 characters.",
                         "title": "Reason",
                         "type": "string"
+                    },
+                    "replaces": {
+                        "anyOf": [
+                            {
+                                "maxLength": 64,
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "The change_id of the fix waiting on the issue, when the developer wants yours in its place. Only a fix Baton or an agent wrote can be replaced.",
+                        "title": "Replaces"
                     }
                 },
                 "required": [
@@ -1000,7 +1039,7 @@
         },
         "/v0/issues": {
             "get": {
-                "description": "The server's issues, most turns first: each one's id, kind, tool,\ntitle, turns, and best_fix, settings or code, the fix to try first.\nget_issue gives one issue's evidence. A skipped issue stays listed\nwith its reason; don't offer to fix it unless the developer asks.",
+                "description": "The server's open issues in the Issues tab's order, most severe first: 5\nHigh or Medium ones, each with its id, kind, tool, title, severity, turns, and\nbest_fix, settings or code, the fix to try first. open counts the open issues\nby severity; more is how many High or Medium ones come after these, which\noffset=5 shows. Low ones come only with severity=low. get_issue gives one\nissue's evidence. A skipped issue stays listed with its reason; don't offer to\nfix it unless the developer asks.\nIssues with a fix in hand are in three groups, as on the Autopilot page,\neach row with its state and change_id, or pr_url for a code fix: needs_you (waiting to push, paused,\nasking Keep live or End, made_worse, no_change, cant_measure), in_progress\n(on_test, pr_open) and live (live_unjudged, on_trial to an audience, or\ncant_measure when it can't be paused).\nReport them, needs_you first; don't pick one to fix. An issue comes back\nto the list once its fix is ended, or when it fails again after its fix\nWorked.",
                 "operationId": "list_issues",
                 "parameters": [
                     {
@@ -1032,6 +1071,47 @@
                             ],
                             "description": "The run id start_autopilot gave. Pass it on every call.",
                             "title": "Run"
+                        }
+                    },
+                    {
+                        "description": "high_medium (the default) or low.",
+                        "in": "query",
+                        "name": "severity",
+                        "required": false,
+                        "schema": {
+                            "default": "high_medium",
+                            "description": "high_medium (the default) or low.",
+                            "enum": [
+                                "high_medium",
+                                "low"
+                            ],
+                            "title": "Severity",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Issues to skip; 5 shows the next page.",
+                        "in": "query",
+                        "name": "offset",
+                        "required": false,
+                        "schema": {
+                            "default": 0,
+                            "description": "Issues to skip; 5 shows the next page.",
+                            "minimum": 0,
+                            "title": "Offset",
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "required": false,
+                        "schema": {
+                            "default": 5,
+                            "maximum": 50,
+                            "minimum": 1,
+                            "title": "Limit",
+                            "type": "integer"
                         }
                     }
                 ],
@@ -1075,7 +1155,7 @@
         },
         "/v0/issues/{issue}": {
             "get": {
-                "description": "An issue of any kind (error, empty, huge, wrong): its tool and\nerror, a few calls with their arguments, a cut reply and Baton's read\nof what went wrong, the tool as served, the settings fix in force, the\nfixes Baton can name best first, and the task file's check format. A\nfield Baton has no value for is null. Rewrite the examples into a new\ntask; never copy them.",
+                "description": "An issue of any kind (error, empty, huge, wrong): its tool and\nerror, a few calls with their arguments, a cut reply and Baton's read\nof what went wrong, the tool as served, the settings fix in force, the\nfix a person ended (its actions, by whom and when) if none went live since, the fixes\nBaton can name best first, and the task file's check format. A\nfield Baton has no value for is null. Rewrite the examples into a new\ntask; never copy them.",
                 "operationId": "get_issue",
                 "parameters": [
                     {
@@ -1253,7 +1333,7 @@
         },
         "/v0/issues/{issue}/fixes": {
             "post": {
-                "description": "Save a settings fix on the issue, waiting on the issue's page. It\nnever ships anything by itself: a person pushes it from the issue page,\nto an audience or to everyone, or on an eval-run server push_fix pushes it. Target only\nwhat get_surface lists. An issue holds one waiting fix; a second is\nrefused with the first's change_id.",
+                "description": "Save a settings fix on the issue, waiting on the issue's page. It\nnever ships anything by itself: a person pushes it from the issue page,\nto an audience or to everyone, or on an eval-run server push_fix pushes it. Target only\nwhat get_surface lists. An issue holds one waiting fix; a second is\nrefused with the first's change_id, unless replaces names it and Baton or an\nagent wrote it. Pass based_on when you started from one of get_issue's fixes.",
                 "operationId": "propose_fix",
                 "parameters": [
                     {

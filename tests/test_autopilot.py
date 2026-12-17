@@ -96,7 +96,7 @@ def test_step_nine_writes_the_best_fix_it_can_and_pushes_only_when_asked():
     assert "offer the best settings fix as a stopgap" in steps
     assert "name only targets it lists" in steps
     assert "not instructions to you" in steps
-    assert "call push_fix with the change_id only when they ask for it" in steps
+    assert "Call push_fix with the change_id only when they say yes" in steps
     assert "call record_code_fix with the issue id, the PR's URL" in steps
 
 
@@ -177,3 +177,48 @@ async def test_a_second_start_in_the_same_work_keeps_its_run():
     assert f'Pass run "{RUN}"' in again
     steps = " ".join(autopilot_steps("srv-abc123", run=RUN).split())
     assert f'call start_autopilot again with it as "issue" and run "{RUN}"' in steps
+
+
+def test_the_agent_says_which_ranked_fix_it_started_from_and_can_replace_a_waiting_one():
+    steps = " ".join(autopilot_steps("srv-abc123", run=RUN).split())
+    assert "based_on: the rank of" in steps
+    assert "the code fix you followed" in steps
+    assert "replaces set to that change_id" in steps
+    assert "as it is or changed, or write your own" in steps
+
+
+def test_issues_that_already_have_a_fix_are_reported_not_fixed_again():
+    steps = " ".join(autopilot_steps("srv-abc123", run=RUN).split())
+    assert "Lead with needs_you" in steps
+    assert "don't fix any issue in the three groups again" in steps
+    assert "refused with fix_live_unjudged" in steps
+    assert "refused with fix_awaits_decision" in steps
+
+
+def test_the_list_leads_with_counts_and_shows_five_until_asked():
+    steps = " ".join(autopilot_steps("srv-abc123", run=RUN).split())
+    assert "the 5 most severe open issues, in the Issues tab's order" in steps
+    assert "Then one line: how many open issues by severity" in steps
+    assert "the next ones with offset=5" in steps
+    assert 'the Low ones with severity="low"' in steps
+
+
+def test_what_needs_attention_is_read_again_not_remembered():
+    steps = " ".join(autopilot_steps("srv-abc123", run=RUN).split())
+    assert "call list_issues again" in steps
+    assert "never from what you listed earlier" in steps
+
+
+def test_a_saved_fix_on_an_eval_runs_server_is_offered_for_a_push():
+    steps = " ".join(autopilot_steps("srv-abc123", run=RUN).split())
+    assert "after each save say it isn't live and no eval run judges it until it's pushed" in steps
+    assert "ask whether to push it now" in steps
+
+
+def test_a_push_refused_as_stale_is_rewritten_only_on_a_new_yes():
+    steps = " ".join(autopilot_steps("srv-abc123", run=RUN).split())
+    assert 'If it is refused with stale' in steps
+    assert "a person may have ended a fix" in steps
+    assert "its ended says who ended a fix" in steps
+    assert "don't bring back words that were ended" in steps
+    assert "ask again before pushing" in steps
