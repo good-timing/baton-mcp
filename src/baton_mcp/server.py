@@ -33,7 +33,9 @@ from typing import TYPE_CHECKING
 import httpx
 from fastmcp import FastMCP
 from fastmcp.server.dependencies import get_http_request
-from fastmcp.server.providers.openapi import MCPType, RouteMap
+from fastmcp.server.providers.openapi import MCPType, OpenAPITool, RouteMap
+from fastmcp.utilities.openapi import HTTPRoute
+from mcp.types import ToolAnnotations
 from starlette.responses import JSONResponse
 
 from baton_mcp import __version__
@@ -147,12 +149,23 @@ def build_mcp() -> FastMCP:
         route_maps=[
             RouteMap(mcp_type=MCPType.TOOL),
         ],
+        mcp_component_fn=_annotate,
     )
 
     add_autopilot(mcp)
     _instrument(mcp)
     _add_health(mcp)
     return mcp
+
+
+def _annotate(route: HTTPRoute, component: object) -> None:
+    """The Console marks a tool that changes what callers see, so the client asks first."""
+    if isinstance(component, OpenAPITool):
+        read = route.method == "GET"
+        component.annotations = ToolAnnotations(
+            readOnlyHint=read,
+            destructiveHint=None if read else bool(route.extensions.get("x-destructive")),
+        )
 
 
 def _add_health(mcp: FastMCP) -> None:

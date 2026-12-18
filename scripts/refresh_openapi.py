@@ -47,6 +47,7 @@ AUTOPILOT_PATHS = frozenset(
         "/v0/readiness",
         "/v0/surface",
         "/v0/servers",
+        "/v0/audiences",
     }
 )
 # Kept by method, so another verb added on these paths never becomes a tool.
@@ -54,8 +55,13 @@ AUTOPILOT_WRITES = frozenset(
     {
         ("/v0/issues/{issue}/fixes", "post"),
         ("/v0/fixes/{change_id}/push", "post"),
+        ("/v0/fixes/{change_id}/try", "post"),
         ("/v0/issues/{issue}/code-fix", "post"),
         ("/v0/issues/{issue}/skip", "post"),
+        ("/v0/issues/{issue}/fix/keep", "post"),
+        ("/v0/issues/{issue}/fix/end", "post"),
+        ("/v0/issues/{issue}/fix/resume", "post"),
+        ("/v0/issues/{issue}/fix/push-again", "post"),
     }
 )
 SCHEMA_REF_PREFIX = "#/components/schemas/"
