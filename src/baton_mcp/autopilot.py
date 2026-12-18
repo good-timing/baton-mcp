@@ -42,7 +42,9 @@ which needs an SDK that can test.
    If the DSN or settings check fails, show the developer what to change and \
 stop. If only "test" is false, go on: the developer can still fix issues \
 with step 9, untested. If these steps came with an issue and "test" is \
-false, go straight to step 9 with it.
+false, go straight to step 9 with it. If they came with an issue, call \
+get_issue with it first: if its "taken_by" is set, another person's agent \
+is on it; tell the developer who, and go on only if they say so.
    Then, unless these steps came with an issue, call list_issues with server \
 "{vendor_id}". It returns the 5 most severe open issues, in the Issues \
 tab's order, and "open", the count by severity, and the issues that already \
@@ -60,7 +62,9 @@ on), the Low ones with severity="low". If "code" is false, don't ask for the ser
 say a code fix happens outside Baton, and offer the settings stopgap. Ask whether to fix one now (step 9) or to run tasks to \
 find issues first (steps 2 to 7; only if "test" is true). Say in one \
 line each which issues are in_progress (on test, or a PR not shipped yet) \
-and live (no result yet), and don't fix any issue in the three groups again.
+and live (no result yet), and don't fix any issue in the three groups again. \
+If "taken" lists issues, say in one line each whose agent is on it, and \
+don't fix them unless the developer asks.
 
 2. Tasks. If baton-eval.toml exists and its server is "{vendor_id}", use \
 its task file: change any check's "reply_contains" to "answer" (same path), \
@@ -170,7 +174,8 @@ no_task_hits again, tell the developer the new task didn't hit the issue \
 either, and stop.
 
 9. Write the fix yourself. Call get_issue with the issue id and server \
-"{vendor_id}". Its "fixes" are ranked best first. Take the best one you can \
+"{vendor_id}". If its "taken_by" is set, tell the developer whose agent is \
+on it, and go on only if they say so. Its "fixes" are ranked best first. Take the best one you can \
 make, as it is or changed, or write your own if the evidence shows a better \
 one: a code fix only if you are in the server's repo and can find the tool's \
 code; a settings fix always. If the best is code and you can't reach the \
