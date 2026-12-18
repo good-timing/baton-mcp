@@ -217,7 +217,7 @@ def test_a_saved_fix_on_an_eval_runs_server_is_offered_for_a_push():
 
 def test_a_push_refused_as_stale_is_rewritten_only_on_a_new_yes():
     steps = " ".join(autopilot_steps("srv-abc123", run=RUN).split())
-    assert 'If it is refused with stale' in steps
+    assert "If it is refused with stale" in steps
     assert "a person may have ended a fix" in steps
     assert "its ended says who ended a fix" in steps
     assert "don't bring back words that were ended" in steps
