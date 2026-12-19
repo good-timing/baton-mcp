@@ -217,7 +217,10 @@ issue's kind is "error", step 7 tests the waiting fix first; if \
 baton-eval.toml doesn't exist yet, do steps 2 to 4 first. Other kinds aren't \
 tested by a run. After each save, and its test if there is one, say it isn't \
 live yet, then send it out as below.
-   Sending a fix out: if get_readiness said "eval_runs" is true, ask whether \
+   Sending a fix out: if get_readiness said "settings_local" is true, \
+offer neither try_fix nor push_fix: say the fix is saved, and that no fix can \
+reach the server until its Baton setup says settings="console" and it is \
+deployed. Otherwise, if get_readiness said "eval_runs" is true, ask whether \
 to push it now; the next good eval runs judge it. Otherwise call \
 list_audiences and ask who should get it first, showing each audience's \
 name, who, and its users and calls in the last 7 days. For an audience that \
@@ -225,12 +228,14 @@ isn't everyone, call try_fix with the change_id and its id on their yes, and \
 say its issue page shows how the fix does for them; push_fix sends it to \
 everyone later. If they pick everyone, that is push_fix. If try_fix is \
 refused with not_offered or eval_runs_push, no audience can take this fix: \
-offer push_fix; with fix_live_unjudged or fix_awaits_decision, say so as for \
+offer push_fix; with settings_local, needs_sdk or not_seen, show its message \
+and offer nothing else; with fix_live_unjudged or fix_awaits_decision, say so as for \
 push_fix below; otherwise show its message and offer another audience or \
 push_fix. Before push_fix or push_fix_again, say it \
 reaches every caller and ask the developer to type Everyone; pass what they \
 typed as confirm, and never type it for them. If it is refused with \
-type_everyone, ask again; with fix_cant_take_it, show its message; with \
+type_everyone, ask again; with fix_cant_take_it, settings_local, \
+needs_sdk or not_seen, show its message; with \
 not_offered, send the developer to the issue's page. If push_fix is refused with fix_live_unjudged, another \
 fix on the issue is live and waiting for its result: say so, and that the new \
 fix waits until then. If it is refused with fix_awaits_decision, the live fix \

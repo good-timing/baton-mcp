@@ -2582,7 +2582,7 @@
         },
         "/v0/readiness": {
             "get": {
-                "description": "Which SDK the server runs, at which version, and whether it can\ntake a settings fix and run a test. ``minimum`` is the version that\ncan test. A code fix needs the server's repo; the proxy has none\nBaton can reach, so ``code`` is false there. With ``eval_runs``, the\nserver's callers are eval runs: push_fix pushes a waiting fix and the\nnext good eval runs judge it. Elsewhere a person pushes it from the\nissue page.",
+                "description": "Which SDK the server runs, at which version, and whether it can\ntake a settings fix and run a test. ``minimum`` is the version that\ncan test. A code fix needs the server's repo; the proxy has none\nBaton can reach, so ``code`` is false there. With ``eval_runs``, the\nserver's callers are eval runs: push_fix pushes a waiting fix and the\nnext good eval runs judge it. With ``settings_local``, the server\nkeeps its settings in its own code: a fix is still drafted and saved,\nbut nothing can push or try it until the server sets\nsettings=\"console\".",
                 "operationId": "get_readiness",
                 "parameters": [
                     {

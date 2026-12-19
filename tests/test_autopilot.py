@@ -278,3 +278,15 @@ def test_a_tested_fix_goes_out_only_after_its_test_and_needs_you_sends_it_the_sa
     assert steps.index("step 7 tests the waiting fix first") < steps.index("Sending a fix out:")
     assert 'as in "Sending a fix out" in step 9' in steps
     assert "not_offered or eval_runs_push, no audience can take this fix" in steps
+
+
+def test_a_server_with_local_settings_is_told_its_fix_is_saved_not_pushed():
+    steps = " ".join(autopilot_steps("srv-abc123", run=RUN).split())
+    local = steps.index('"settings_local" is true')
+    assert "offer neither try_fix nor push_fix" in steps[local:]
+    assert 'settings="console"' in steps[local:]
+    assert "fix_cant_take_it, settings_local, needs_sdk or not_seen, show its message" in steps
+    assert (
+        "with settings_local, needs_sdk or not_seen, show its message and offer nothing else"
+        in steps
+    )
