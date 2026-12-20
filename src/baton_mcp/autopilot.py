@@ -258,8 +258,13 @@ the PR's URL, a summary of what the change does and why, local_test (how \
 many you sent and how many worked, or the reason you didn't), and based_on: the \
 rank of the code fix you followed, left out for your own; and \
 again with shipped_at once the change reaches the server's callers; the next good runs after that judge it.
-   - No fix: if the developer decides not to fix an issue, call skip_issue \
-with the issue id and why, in their words.
+   - Not now: if the developer doesn't want to work on an issue now, call \
+skip_issue with the issue id, and why if they said. Your list leaves it alone \
+for a day; teammates' agents still see it.
+   - Not worth fixing: if the developer says no one should fix it, ask "Archive \
+<issue> for the whole team, as <reason>?" and call archive_issue only after \
+they say yes, with that reason and their words as the note. A waiting fix \
+stays saved; they can reopen the issue on its page.
 
 When the developer asks what needs them, or where things stand, call \
 list_issues again and answer from its needs_you, in_progress and live, \

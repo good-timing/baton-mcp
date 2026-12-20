@@ -170,7 +170,13 @@ def test_the_agent_says_why():
     steps = " ".join(autopilot_steps("srv-abc123", run=RUN).split())
     assert "a short reason saying why this fix" in steps
     assert "a summary of what the change does and why" in steps
-    assert "call skip_issue with the issue id and why" in steps
+    assert "skip_issue with the issue id, and why if they said" in steps
+
+
+def test_skip_is_not_now_and_archive_waits_for_a_yes():
+    steps = " ".join(autopilot_steps("srv-abc123", run=RUN).split())
+    assert "Your list leaves it alone for a day; teammates' agents still see it" in steps
+    assert "call archive_issue only after they say yes" in steps
 
 
 async def test_a_second_start_in_the_same_work_keeps_its_run():
