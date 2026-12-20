@@ -58,6 +58,8 @@ AUTOPILOT_WRITES = frozenset(
         ("/v0/fixes/{change_id}/try", "post"),
         ("/v0/issues/{issue}/code-fix", "post"),
         ("/v0/issues/{issue}/skip", "post"),
+        ("/v0/issues/{issue}/archive", "post"),
+        ("/v0/issues/{issue}/take", "post"),
         ("/v0/issues/{issue}/fix/keep", "post"),
         ("/v0/issues/{issue}/fix/end", "post"),
         ("/v0/issues/{issue}/fix/resume", "post"),

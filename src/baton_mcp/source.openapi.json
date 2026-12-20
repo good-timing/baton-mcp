@@ -127,6 +127,33 @@
                 "title": "AppendAction",
                 "type": "object"
             },
+            "Archive": {
+                "additionalProperties": false,
+                "properties": {
+                    "note": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "The developer's own words, if any.",
+                        "title": "Note"
+                    },
+                    "reason": {
+                        "description": "Why it isn't worth fixing, as the issue page's Archive asks: expected: Expected behavior, The server is meant to answer this way.; not_ours: Not our problem, The agent or client caused it.; wont_fix: Won't fix, It's real, but not worth fixing now.; too_broad: Too broad, This mixes different problems.",
+                        "title": "Reason",
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "reason"
+                ],
+                "title": "Archive",
+                "type": "object"
+            },
             "Audience": {
                 "properties": {
                     "calls": {
@@ -461,6 +488,27 @@
                 "title": "InstructionsTarget",
                 "type": "object"
             },
+            "IssuePage": {
+                "properties": {
+                    "url": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "The issue's page.",
+                        "title": "Url"
+                    }
+                },
+                "required": [
+                    "url"
+                ],
+                "title": "IssuePage",
+                "type": "object"
+            },
             "LocalTest": {
                 "additionalProperties": false,
                 "properties": {
@@ -743,20 +791,6 @@
                 "additionalProperties": false,
                 "properties": {
                     "reason": {
-                        "description": "Why the developer chose not to fix it, in at most 300 characters.",
-                        "title": "Reason",
-                        "type": "string"
-                    }
-                },
-                "required": [
-                    "reason"
-                ],
-                "title": "Skip",
-                "type": "object"
-            },
-            "SkippedIssue": {
-                "properties": {
-                    "url": {
                         "anyOf": [
                             {
                                 "type": "string"
@@ -765,14 +799,11 @@
                                 "type": "null"
                             }
                         ],
-                        "description": "The issue's page, where the skip shows.",
-                        "title": "Url"
+                        "description": "Why not now, if the developer said, in at most 300 characters.",
+                        "title": "Reason"
                     }
                 },
-                "required": [
-                    "url"
-                ],
-                "title": "SkippedIssue",
+                "title": "Skip",
                 "type": "object"
             },
             "Surface": {
@@ -1440,7 +1471,7 @@
         },
         "/v0/issues": {
             "get": {
-                "description": "The server's open issues in the Issues tab's order, most severe first: 5\nHigh or Medium ones, each with its id, kind, tool, title, severity, turns,\nand fixes: every fix, best first, each with its kind and summary. A settings\nfix says where Baton is with it in baton: drafted, couldnt (with Baton's\nwords in why, when it gave any) or not_yet. Pick the first one you can make\nhere. open counts the open issues\nby severity; more is how many High or Medium ones come after these, which\noffset=5 shows. Low ones come only with severity=low. get_issue gives one\nissue's evidence. A skipped issue stays listed with its reason; don't offer to\nfix it unless the developer asks.\nIssues with a fix in hand are in three groups, as on the Autopilot page,\neach row with its state and change_id, or pr_url for a code fix: needs_you (waiting to push, paused,\nasking OK, leave it or End, made_worse, no_change, cant_measure, not_live when its\nwords were taken out, as by a rollback: push it again or end it), in_progress\n(on_test, pr_open) and live (live_unjudged, on_trial to an audience, or\ncant_measure while it waits on a pause).\nReport them, needs_you first; don't pick one to fix. An issue comes back\nto the list once its fix is ended, or when it fails again after its fix\nWorked. taken lists issues another person's agent is working on now, each\nwith who and since when; they are left out of issues. Say so, and don't\nfix them unless the developer asks.",
+                "description": "The server's open issues in the Issues tab's order, most severe first: 5\nHigh or Medium ones, each with its id, kind, tool, title, severity, turns,\nand fixes: every fix, best first, each with its kind and summary. A settings\nfix says where Baton is with it in baton: drafted, couldnt (with Baton's\nwords in why, when it gave any) or not_yet. Pick the first one you can make\nhere. open counts the open issues\nby severity; more is how many High or Medium ones come after these, which\noffset=5 shows. Low ones come only with severity=low. get_issue gives one\nissue's evidence. An issue you skipped today stays listed with skipped;\ndon't offer to fix it unless the developer asks.\nIssues with a fix in hand are in three groups, as on the Autopilot page,\neach row with its state and change_id, or pr_url for a code fix: needs_you (waiting to push, paused,\nasking OK, leave it or End, made_worse, no_change, cant_measure, not_live when its\nwords were taken out, as by a rollback: push it again or end it), in_progress\n(on_test, pr_open) and live (live_unjudged, on_trial to an audience, or\ncant_measure while it waits on a pause).\nReport them, needs_you first; don't pick one to fix. An issue comes back\nto the list once its fix is ended, or when it fails again after its fix\nWorked. taken lists issues another person's agent is working on now, each\nwith who and since when; they are left out of issues. A grouped row's\ntaken_by names another person's agent that saved its fix and still holds\nit. Say so, and don't fix or push them unless the developer asks:\ntake_issue takes one over.",
                 "operationId": "list_issues",
                 "parameters": [
                     {
@@ -1634,6 +1665,99 @@
                     }
                 ],
                 "summary": "One issue's evidence, for a task that reproduces it and for picking its fix",
+                "tags": [
+                    "autopilot"
+                ]
+            }
+        },
+        "/v0/issues/{issue}/archive": {
+            "post": {
+                "description": "Archive an issue, as Archive on its issue page does: no agent is\noffered it again, and a waiting fix stays saved. Ask the developer\nfirst, naming the issue and the reason, and call it only after they\nsay yes. They can reopen it on the issue page. Refused as taken while\nanother person's agent holds it.",
+                "operationId": "archive_issue",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "issue",
+                        "required": true,
+                        "schema": {
+                            "pattern": "^[0-9a-f]{16}\\.[0-9a-f]{16}$",
+                            "title": "Issue",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "The server's id: the last part of its DSN, as on its Settings page.",
+                        "in": "query",
+                        "name": "server",
+                        "required": true,
+                        "schema": {
+                            "description": "The server's id: the last part of its DSN, as on its Settings page.",
+                            "maxLength": 200,
+                            "title": "Server",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "The run id start_autopilot gave. Pass it on every call.",
+                        "in": "query",
+                        "name": "run",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "pattern": "^run_[0-9a-f]{12}$",
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "The run id start_autopilot gave. Pass it on every call.",
+                            "title": "Run"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Archive"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/IssuePage"
+                                }
+                            }
+                        },
+                        "description": "Successful Response"
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        },
+                        "description": "Validation Error"
+                    }
+                },
+                "security": [
+                    {
+                        "TenantId": []
+                    },
+                    {
+                        "BearerApiKey": []
+                    }
+                ],
+                "summary": "Archive an issue that isn't worth fixing, for the whole team",
                 "tags": [
                     "autopilot"
                 ]
@@ -2172,7 +2296,7 @@
         },
         "/v0/issues/{issue}/skip": {
             "post": {
-                "description": "Call it when the developer decides not to fix an issue, with why.\nA skipped issue stays listed with its reason; don't offer to fix it\nunless the developer asks.",
+                "description": "Call it when the developer doesn't want to work on an issue now.\nFor a day, your list_issues shows it with skipped: leave it alone unless\nthe developer asks. Teammates' agents are offered it as usual, and a fix\non it ends the skip. When the issue isn't worth fixing for anyone, use\narchive_issue instead.",
                 "operationId": "skip_issue",
                 "parameters": [
                     {
@@ -2232,7 +2356,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/SkippedIssue"
+                                    "$ref": "#/components/schemas/IssuePage"
                                 }
                             }
                         },
@@ -2257,7 +2381,92 @@
                         "BearerApiKey": []
                     }
                 ],
-                "summary": "Record that the developer chose not to fix an issue, and why",
+                "summary": "Leave an issue for now: your agent skips it for a day",
+                "tags": [
+                    "autopilot"
+                ]
+            }
+        },
+        "/v0/issues/{issue}/take": {
+            "post": {
+                "description": "Take over an issue that taken_by says another person's agent holds.\nAsk the developer first, naming who holds it and since when. Their agent\nsees you in taken_by when it next looks.",
+                "operationId": "take_issue",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "issue",
+                        "required": true,
+                        "schema": {
+                            "pattern": "^[0-9a-f]{16}\\.[0-9a-f]{16}$",
+                            "title": "Issue",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "The server's id: the last part of its DSN, as on its Settings page.",
+                        "in": "query",
+                        "name": "server",
+                        "required": true,
+                        "schema": {
+                            "description": "The server's id: the last part of its DSN, as on its Settings page.",
+                            "maxLength": 200,
+                            "title": "Server",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "The run id start_autopilot gave. Pass it on every call.",
+                        "in": "query",
+                        "name": "run",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "pattern": "^run_[0-9a-f]{12}$",
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "The run id start_autopilot gave. Pass it on every call.",
+                            "title": "Run"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "additionalProperties": true,
+                                    "title": "Response Take Issue",
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "description": "Successful Response"
+                    },
+                    "422": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        },
+                        "description": "Validation Error"
+                    }
+                },
+                "security": [
+                    {
+                        "TenantId": []
+                    },
+                    {
+                        "BearerApiKey": []
+                    }
+                ],
+                "summary": "Take over an issue another person's agent is working on",
                 "tags": [
                     "autopilot"
                 ]
