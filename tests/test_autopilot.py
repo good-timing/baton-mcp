@@ -229,7 +229,9 @@ def test_a_saved_fix_on_an_eval_runs_server_is_offered_for_a_push():
 
 def test_a_push_no_later_run_could_judge_says_so_before_everyone_is_typed():
     steps = " ".join(autopilot_steps("srv-abc123", run=RUN).split())
-    warned = steps.index("Before push_fix, if get_issue's if_pushed_now is set, read the issue again")
+    warned = steps.index(
+        "Before push_fix, if get_issue's if_pushed_now is set, read the issue again"
+    )
     assert warned < steps.index("ask the developer to type Everyone")
     assert "push now and pause the fix for one run later" in steps
 
