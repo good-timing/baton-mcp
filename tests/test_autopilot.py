@@ -224,7 +224,14 @@ def test_what_needs_attention_is_read_again_not_remembered():
 def test_a_saved_fix_on_an_eval_runs_server_is_offered_for_a_push():
     steps = " ".join(autopilot_steps("srv-abc123", run=RUN).split())
     assert "say it isn't live yet, then send it out" in steps
-    assert "ask whether to push it now; the next good eval runs judge it" in steps
+    assert "ask whether to push it now; the next good eval runs judge it, unless" in steps
+
+
+def test_a_push_no_later_run_could_judge_says_so_before_everyone_is_typed():
+    steps = " ".join(autopilot_steps("srv-abc123", run=RUN).split())
+    warned = steps.index("Before push_fix, if get_issue's if_pushed_now is set, read the issue again")
+    assert warned < steps.index("ask the developer to type Everyone")
+    assert "push now and pause the fix for one run later" in steps
 
 
 def test_a_push_refused_as_stale_is_rewritten_only_on_a_new_yes():

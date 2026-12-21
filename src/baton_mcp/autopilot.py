@@ -223,7 +223,8 @@ live yet, then send it out as below.
 offer neither try_fix nor push_fix: say the fix is saved, and that no fix can \
 reach the server until its Baton setup says settings="console" and it is \
 deployed. Otherwise, if get_readiness said "eval_runs" is true, ask whether \
-to push it now; the next good eval runs judge it. Otherwise call \
+to push it now; the next good eval runs judge it, unless get_issue's \
+if_pushed_now is set. Otherwise call \
 list_audiences and ask who should get it first, showing each audience's \
 name, who, and its users and calls in the last 7 days. For an audience that \
 isn't everyone, call try_fix with the change_id and its id on their yes, and \
@@ -234,7 +235,11 @@ offer push_fix; with settings_local, needs_sdk or not_seen, show its message \
 and offer nothing else; with fix_live_unjudged or fix_awaits_decision, say so as for \
 push_fix below; otherwise show its message and offer another audience or \
 push_fix. Before push_fix or push_fix_again, say it \
-reaches every caller and ask the developer to type Everyone; pass what they \
+reaches every caller. Before push_fix, if get_issue's if_pushed_now is set, \
+read the issue again just before asking and also give its reason, and say no later run can \
+judge the fix: they can wait for a good run that calls its tool and shows the \
+issue, then push, or push now and pause the fix for one run later. Then ask \
+the developer to type Everyone; pass what they \
 typed as confirm, and never type it for them. If it is refused with \
 type_everyone, ask again; with fix_cant_take_it, settings_local, \
 needs_sdk or not_seen, show its message; with \
