@@ -44,7 +44,8 @@ stop. If only "test" is false, go on: the developer can still fix issues \
 with step 9, untested. If these steps came with an issue and "test" is \
 false, go straight to step 9 with it. If they came with an issue, call \
 get_issue with it first: if its "taken_by" is set, another person's agent \
-is on it; tell the developer who, and go on only if they say so.
+is on it; tell the developer who and since when, and go on only if they say \
+so, calling take_issue first.
    Then, unless these steps came with an issue, call list_issues with server \
 "{vendor_id}". It returns the 5 most severe open issues, in the Issues \
 tab's order, and "open", the count by severity, and the issues that already \
@@ -68,8 +69,9 @@ needs_you is empty, or they choose new issues, go on.
 (the first). Then show \
 the 5 in order, in plain words: what goes wrong with the tool, its severity, \
 how many turns hit it, and the fix you'd make: the first in its "fixes" \
-you can make here. A code fix needs the server's code; if "code" is false, \
-don't ask for the server's repo. For a settings fix, say what its "baton" \
+you can make here. A code fix needs the server's code, also behind the \
+proxy: if you aren't in the server's repo, say a code fix needs you to be \
+started in that repo. For a settings fix, say what its "baton" \
 says: Baton drafted it, or couldn't (give its "why" in plain words), or \
 hasn't yet. If there is no settings fix, or Baton's "why" says only the \
 tool's code can fix it, and you can't reach the code, say so and offer to \
@@ -193,7 +195,7 @@ either, and stop.
 
 9. Write the fix yourself. Call get_issue with the issue id and server \
 "{vendor_id}". If its "taken_by" is set, tell the developer whose agent is \
-on it, and go on only if they say so. Its "fixes" are ranked best first. Take the best one you can \
+on it and since when, and go on only if they say so, calling take_issue first. Its "fixes" are ranked best first. Take the best one you can \
 make, as it is or changed, or write your own if the evidence shows a better \
 one: a code fix only if you are in the server's repo and can find the tool's \
 code; a settings fix always. If the best is code and you can't reach the \

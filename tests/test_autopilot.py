@@ -155,7 +155,7 @@ async def test_each_start_gets_its_own_run_id():
 def test_the_steps_follow_what_the_server_can_do():
     steps = " ".join(autopilot_steps("srv-abc123", run=RUN).split())
     assert "how many turns hit it" in steps
-    assert "if \"code\" is false, don't ask for the server's repo" in steps
+    assert "A code fix needs the server's code, also behind the proxy" in steps
     assert 'if get_readiness said "eval_runs" is true' in steps
 
 
@@ -246,13 +246,20 @@ def test_a_fix_that_needs_you_is_acted_on_only_after_a_yes_to_that_one_fix():
     assert "anything else is done on its page" in steps
 
 
-async def test_tools_that_change_what_callers_see_are_marked_destructive(monkeypatch):
+async def test_tools_that_change_what_callers_or_the_team_see_are_marked_destructive(monkeypatch):
     monkeypatch.setenv("BATON_API_BASE_URL", "http://localhost:1")
     from baton_mcp.server import build_mcp
 
     tools = {t.name: t.annotations for t in await build_mcp().list_tools()}
     destructive = {n for n, a in tools.items() if a and a.destructiveHint}
-    assert destructive == {"push_fix", "try_fix", "end_fix", "resume_fix", "push_fix_again"}
+    assert destructive == {
+        "push_fix",
+        "try_fix",
+        "end_fix",
+        "resume_fix",
+        "push_fix_again",
+        "archive_issue",
+    }
     for name in ("keep_fix", "propose_fix", "record_code_fix", "skip_issue"):
         assert tools[name].destructiveHint is False, name
     assert tools["list_issues"].readOnlyHint is True
@@ -296,3 +303,8 @@ def test_a_server_with_local_settings_is_told_its_fix_is_saved_not_pushed():
         "with settings_local, needs_sdk or not_seen, show its message and offer nothing else"
         in steps
     )
+
+
+def test_taking_over_a_teammate_s_issue_waits_for_the_developer():
+    steps = " ".join(autopilot_steps("srv-abc123", run=RUN).split())
+    assert steps.count("go on only if they say so, calling take_issue first") == 2
