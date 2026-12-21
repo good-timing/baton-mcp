@@ -56,7 +56,8 @@ issue hit before and with the fix; result.why) and the issue's page (its \
 url): made_worse or no_change (judged: leave it on or end it), asking (no \
 result yet: leave it on or end it), cant_measure (end it, or on its page \
 pause it or mark it fixed), paused (resume it), not_live (a rollback took \
-it out: push it again or end it), or waiting (a fix to send out or change). \
+it out: push it again or end it), or waiting (a fix someone saved, to send \
+out or change). \
 Its "can" names the tools that act on it; anything else is done on its page. \
 Then ask: handle these, or fix new issues? \
 To act on one, name the one action and what it changes, and call its tool \
@@ -72,7 +73,7 @@ how many turns hit it, and the fix you'd make: the first in its "fixes" \
 you can make here. A code fix needs the server's code, also behind the \
 proxy: if you aren't in the server's repo, say a code fix needs you to be \
 started in that repo. For a settings fix, say what its "baton" \
-says: Baton drafted it, or couldn't (give its "why" in plain words), or \
+says: Baton already has it drafted, or couldn't (give its "why" in plain words), or \
 hasn't yet. If there is no settings fix, or Baton's "why" says only the \
 tool's code can fix it, and you can't reach the code, say so and offer to \
 skip the issue; otherwise offer to write the settings fix yourself. Keep the \

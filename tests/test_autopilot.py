@@ -317,3 +317,9 @@ def test_a_server_with_local_settings_is_told_its_fix_is_saved_not_pushed():
 def test_taking_over_a_teammate_s_issue_waits_for_the_developer():
     steps = " ".join(autopilot_steps("srv-abc123", run=RUN).split())
     assert steps.count("go on only if they say so, calling take_issue first") == 2
+
+
+def test_baton_s_drafts_are_mentioned_with_their_issue_not_as_waiting_on_you():
+    steps = " ".join(autopilot_steps("srv-abc123", run=RUN).split())
+    assert "waiting (a fix someone saved, to send out or change)" in steps
+    assert "Baton already has it drafted, or couldn't" in steps
